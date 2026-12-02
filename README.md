@@ -1,0 +1,97 @@
+# Castle Mega Store — Cloudflare Pages + Neon
+
+Premium multi-page storefront migrated from the original Express/Render backend to Cloudflare Pages Functions. Frontend pages and local image assets are retained.
+
+## Pages
+- `index.html` — home
+- `phones.html`, `accessories.html`, `extravagant.html` — separate collections
+- `product.html` — product details
+- `cart.html`, `checkout.html` — cart and order-request checkout
+- `about.html`, `contact.html` — information pages
+- `admin-login.html`, `admin.html` — administrator sign-in and dashboard
+
+## Product image examples
+High-resolution, 1600px-wide representative product photos are stored locally in `images/`:
+- `phone-product.jpg` — [Unsplash photo](https://images.unsplash.com/photo-1511707171634-5f897ff02aa9)
+- `phone-studio.jpg` — [Unsplash photo](https://images.unsplash.com/photo-1589492477829-5e65395b66cc)
+- `perfume-product.jpg` — [Unsplash photo](https://images.unsplash.com/photo-1594035910387-fea47794261f)
+- `accessory-product.jpg` — [Unsplash photo](https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1)
+- `phone-cases.jpg` — [Unsplash photo](https://images.unsplash.com/photo-1535157412991-2ef801c1748b)
+- `power-bank.jpg` — [Unsplash photo](https://images.unsplash.com/photo-1585995603413-eb35b5f4a50b)
+- `phone-charger.jpg` — [Unsplash photo](https://images.unsplash.com/photo-1731616103600-3fe7ccdc5a59)
+- `clothing-product.jpg` — [Unsplash photo](https://images.unsplash.com/photo-1521572163474-6864f9cf17ab)
+- `shoes-product.jpg` — [Unsplash photo](https://images.unsplash.com/photo-1495555961986-6d4c1ecb7be3)
+
+These are illustrative stock photos, not confirmed photos of specific inventory, models, or brands. They are used for the sample catalog when the product API has no listings; phone accessories are shown as separate sample items. Replace them with your own product photos for accurate listings. See the [Unsplash License](https://unsplash.com/license) for usage terms.
+
+The submitted model-specific phone photos are stored in `images/phones/products/` and used by the matching individual sample listings. They replace the previous representative phone photos in the sample Phones catalog. The uploaded files are used at their supplied resolution; confirm current availability, prices and model details before publishing products as live stock. The Oppo image filename was supplied as “oppo reno a70 5g” and the sample listing retains that name pending confirmation.
+
+## Architecture
+- Cloudflare Pages serves the static frontend.
+- Cloudflare Pages Functions in `functions/` implement `/api/*` endpoints.
+- Cloudflare Hyperdrive binding `HYPERDRIVE` connects Functions to Neon PostgreSQL.
+- Admin sessions use signed, HttpOnly, Secure, SameSite=Lax cookies. No admin JWT is stored in localStorage.
+
+## 1. Create the Neon database
+1. Create a project at https://neon.tech/.
+2. Copy its PostgreSQL connection string. Keep it secret.
+3. From a trusted local computer with Node.js 20+, install dependencies: `npm install`.
+4. Run the schema migration with `DATABASE_URL='YOUR_NEON_CONNECTION_STRING' npm run db:migrate`.
+5. Create the first admin account: `DATABASE_URL='YOUR_NEON_CONNECTION_STRING' ADMIN_EMAIL='you@example.com' ADMIN_PASSWORD='A-long-unique-password' npm run admin:create`.
+   - Use a unique password of at least 14 characters.
+   - The script creates or resets the admin account for that email.
+   - Do not commit credentials or `.env` files to GitHub.
+
+## 2. Create the product image R2 bucket
+1. In the Cloudflare dashboard, open R2 and create a bucket named `castle-product-images`.
+2. In the Pages project settings, add an R2 bucket binding named `PRODUCT_IMAGES` to that bucket.
+3. For local Wrangler development, R2 can be configured in `wrangler.jsonc`; the existing binding is already declared.
+
+## 3. Create Cloudflare Hyperdrive
+1. In the Cloudflare dashboard, open Workers & Pages → Hyperdrive → Create configuration.
+2. Choose PostgreSQL and paste the Neon direct connection string (not Neon pooled endpoint; Hyperdrive supplies pooling).
+3. Create the configuration and copy its Hyperdrive ID.
+4. Open `wrangler.jsonc` and replace `REPLACE_WITH_YOUR_HYPERDRIVE_ID` with the real ID.
+5. The binding name must remain `HYPERDRIVE`.
+
+## 4. Configure Cloudflare Pages
+1. Connect the GitHub repository to Cloudflare Pages.
+2. Framework preset: None.
+3. Build command: leave blank (or `npm run build` only if a build step is added later).
+4. Build output directory: `.` (project root).
+5. Ensure the repository root is the folder containing `index.html`, `functions/`, and `wrangler.jsonc`.
+6. Enable the Functions deployment by deploying through the Git integration or Wrangler. Do not use dashboard Direct Upload for this project because Pages Functions are required.
+
+## 5. Add production secrets and variables
+In the Pages project → Settings → Variables and Secrets, add:
+- `JWT_SECRET` — a random secret of at least 32 characters (use 64+ random characters).
+- `WHATSAPP_NUMBER` — your store's full international number, digits only, e.g. Zambia starts with `260`.
+
+Do not add `DATABASE_URL` to Pages. The runtime database connection comes from the `HYPERDRIVE` binding. Set secrets separately for Production and Preview if Preview deployments are enabled.
+
+## 6. Deploy
+- Commit and push the complete project to GitHub; Cloudflare Pages should build/deploy it.
+- Or run `npm install` then `npx wrangler pages deploy .` after authenticating Wrangler and configuring the Pages project.
+- Confirm `https://YOUR-DOMAIN/api/health` returns `{ "ok": true, ... }`.
+- Confirm `https://YOUR-DOMAIN/api/products` returns an array.
+- Sign in at `/admin-login.html`, add a test product, place a test order, and verify both in the dashboard before launch.
+
+## Local development
+1. Copy `.dev.vars.example` to `.dev.vars` and set a strong `JWT_SECRET` and `WHATSAPP_NUMBER`.
+2. Create a local Hyperdrive development configuration or use Wrangler's Hyperdrive local connection settings with your Neon connection string. Do not commit `.dev.vars`.
+3. Run `npm install` and `npm run dev`.
+
+## Lenco payment integration
+Lenco integration is not active because merchant API credentials and the exact approved collection API details are required. Configure `LENCO_SECRET_KEY` and `LENCO_BASE_URL` before enabling server-side collection. Do not expose the secret key in browser JavaScript or commit it to the repository. Until then, checkout remains an order-request flow.
+
+## Important order/payment limitation
+Checkout stores an order request and provides the existing WhatsApp-based confirmation flow. It does not automatically collect or verify card/mobile-money payments. Mark an order as paid only after independently confirming the payment.
+
+## Production checklist
+- Use a strong unique admin password and JWT secret.
+- Configure Hyperdrive and run the migration before deploying the API.
+- Verify cookie-based admin login over HTTPS.
+- Test product create/edit/delete and order submission/status updates.
+- Configure Neon backups and periodically test restore.
+- Add rate limiting / bot protection to login and checkout before public launch.
+- Review privacy, delivery, returns and payment terms for your business.
