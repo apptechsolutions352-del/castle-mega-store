@@ -56,7 +56,8 @@ async function staffAccounts() {
   $('#staffAccounts').innerHTML = accounts.map(account => `
     <article class="admin-row">
       <div class="admin-initial" aria-hidden="true">S</div>
-      <div><h3>${esc(account.email)}</h3><p>Staff · Added ${new Date(account.created_at).toLocaleDateString()}</p></div>
+      <div><h3>${esc(account.email)}</h3><p>${esc(account.status)} · Requested ${new Date(account.created_at).toLocaleDateString()}</p></div>
+      ${account.status === 'pending' ? `<div class="row-actions"><button data-staff-action="active" data-staff-id="${esc(account.id)}">Approve</button><button data-staff-action="rejected" data-staff-id="${esc(account.id)}">Reject</button></div>` : ''}
     </article>`).join('') || 'No staff accounts yet.';
 }
 
@@ -203,6 +204,7 @@ document.addEventListener('click', async event => {
     const edit = event.target.closest('[data-edit]');
     const remove = event.target.closest('[data-del]');
     const update = event.target.closest('[data-up]');
+    const staffAction = event.target.closest('[data-staff-action]');
     if (edit) {
       const product = (await api('/api/admin/products')).find(item => item.id == edit.dataset.edit);
       if (!product) throw new Error('Product no longer exists.');
@@ -228,6 +230,15 @@ document.addEventListener('click', async event => {
         })
       });
       await orders();
+    }
+    if (staffAction) {
+      const action = staffAction.dataset.staffAction;
+      if (action === 'rejected' && !confirm('Reject this staff access request?')) return;
+      await api(`/api/admin/staff/${staffAction.dataset.staffId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: action })
+      });
+      await staffAccounts();
     }
   } catch (error) {
     alert(error.message);

@@ -25,9 +25,11 @@ export async function authenticatedUser(context) {
   const admin = await verifySession(context.request, context.env);
   if (!admin) return json({ error: 'Please sign in with a staff or administrator account.' }, 401);
   try {
-    const { rows } = await getPool(context.env).query('SELECT id,email,role FROM admins WHERE id=$1', [admin.id]);
-    if (!rows[0]) return json({ error: 'Please sign in with a staff or administrator account.' }, 401);
-    return { id: String(rows[0].id), email: rows[0].email, role: rows[0].role };
+    const { rows } = await getPool(context.env).query('SELECT id,email,role,status FROM admins WHERE id=$1', [admin.id]);
+    if (!rows[0] || rows[0].status !== 'active') {
+      return json({ error: 'This account is not active. Contact a store administrator.' }, 403);
+    }
+    return { id: String(rows[0].id), email: rows[0].email, role: rows[0].role, status: rows[0].status };
   } catch (error) {
     console.error(error);
     return json({ error: 'Could not verify the administrator session.' }, 503);

@@ -11,7 +11,7 @@ export async function onRequestGet(ctx) {
 
   try {
     const { rows } = await getPool(ctx.env).query(
-      "SELECT id,email,created_at FROM admins WHERE role='staff' ORDER BY created_at ASC"
+      "SELECT id,email,status,created_at FROM admins WHERE role='staff' ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'active' THEN 1 ELSE 2 END, created_at ASC"
     );
     return json(rows);
   } catch (error) {

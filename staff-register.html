@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111116">
+  <title>Request staff access | Castle Mega Store</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="announcement">Castle Mega Store <span>✦</span> Shop in Zambia <span>✦</span> Personal service</div>
+  <header class="site-header">
+    <a class="wordmark" href="index.html">CASTLE MEGA STORE<span>.</span></a>
+    <button class="menu-toggle" id="menuToggle">Menu</button>
+    <nav class="main-nav" id="mainNav">
+      <a href="index.html">Home</a><a href="phones.html">Phones</a><a href="accessories.html">Accessories</a>
+      <a href="extravagant.html">Extravagant</a><a href="about.html">Our story</a><a href="contact.html">Contact</a>
+    </nav>
+    <div class="header-actions"><a class="bag-link" href="cart.html">Bag <span id="cartCount">0</span></a></div>
+  </header>
+  <main>
+    <section class="section">
+      <form class="form-card" id="staffRegistrationForm">
+        <p class="eyebrow">STAFF ACCESS REQUEST</p>
+        <h1>Request an account.</h1>
+        <p class="small-note">Staff accounts can manage products, stock, and orders. An administrator must approve your request before you can sign in.</p>
+        <div class="form-grid">
+          <label class="wide">Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+          <label class="wide">Password<input name="password" type="password" autocomplete="new-password" minlength="14" maxlength="72" required><span class="small-note">Use a unique password of at least 14 characters.</span></label>
+          <label class="wide">Confirm password<input name="passwordConfirm" type="password" autocomplete="new-password" minlength="14" maxlength="72" required></label>
+          <div class="wide">
+            <div id="turnstileWidget" aria-label="Anti-spam verification">Loading anti-spam verification…</div>
+            <button class="button button-gold" id="registrationButton" disabled>Submit access request</button>
+            <p id="registrationMessage" class="form-message" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+        <p class="small-note"><a href="admin-login.html">Already have an approved account? Sign in.</a></p>
+      </form>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-top">
+      <div><a class="wordmark" href="index.html">CASTLE MEGA STORE<span>.</span></a><p>Technology and personal style, thoughtfully brought together.</p></div>
+      <div class="footer-links"><a href="phones.html">Phones</a><a href="accessories.html">Accessories</a><a href="extravagant.html">Extravagant</a><a href="contact.html">Contact</a><a href="admin-login.html">Staff access</a></div>
+    </div>
+    <div class="footer-bottom"><span>© <span id="year"></span> Castle Mega Store</span><span>Made for Zambia · ZMW</span></div>
+  </footer>
+  <script src="site.js"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  <script src="staff-register.js"></script>
+</body>
+</html>
