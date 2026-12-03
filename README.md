@@ -38,9 +38,10 @@ The submitted model-specific phone photos are stored in `images/phones/products/
 3. Copy `.env.example` to `.env`. Put the database's direct PostgreSQL connection string in `DATABASE_URL`. Keep `sslmode=verify-full`; if the provider supplies a custom CA certificate, save it locally and set `PGSSLROOTCERT` to its path in `.env`.
 4. Restrict the local secrets file with `chmod 600 .env`. Do not paste the connection string/password into chat or put it in a terminal command. `.env` and local `*.pem`, `*.crt`, and `*.key` files are ignored by Git.
 5. Apply the schema with `npm run db:migrate`. This creates the admins, products and orders tables; it is safe to run again.
-6. Create an administrator with `npm run admin:create`. The script prompts for the email and reads the password without echoing it to the terminal. Use a unique password of at least 14 characters; 20 or more is recommended. It will not silently change a password if that email already exists.
-7. Remove an administrator with `npm run admin:delete`. The script asks for the email and explicit confirmation, refuses to remove the last admin, and locks the admin table while deleting.
-8. Delete store products from the authenticated dashboard. Product deletion is already restricted to a signed-in admin session.
+6. Create the first administrator with `npm run admin:create`. The script prompts for the email and reads the password without echoing it to the terminal. Use a unique password of at least 14 characters; 20 or more is recommended. It will not silently change a password if that email already exists.
+7. After signing in, additional administrators can be added from the dashboard's Administrators tab. New passwords are hashed on the server, require at least 14 characters, and are never shown again.
+8. Remove an administrator with `npm run admin:delete`. The script asks for the email and explicit confirmation, refuses to remove the last admin, and locks the admin table while deleting.
+9. Delete store products from the authenticated dashboard. Product deletion is already restricted to a signed-in admin session.
 
 ## 2. Create the product image R2 bucket
 1. In the Cloudflare dashboard, open R2 and create a bucket named `castle-product-images`.
