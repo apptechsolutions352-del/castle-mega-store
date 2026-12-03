@@ -1,5 +1,33 @@
 const params = new URLSearchParams(location.search);
 const id = params.get('id');
+const samplePrices = {
+  'demo-1': 450,
+  'demo-2': 450,
+  'demo-3': 500,
+  'demo-4': 500,
+  'phone-samsung-a55': 8999,
+  'phone-samsung-s24': 17999,
+  'phone-iphone-15': 14999,
+  'phone-iphone-15-pro': 19999,
+  'phone-tecno-spark-20': 2499,
+  'phone-tecno-camon-30': 4499,
+  'phone-infinix-note-40': 4999,
+  'phone-infinix-hot-40': 2799,
+  'phone-huawei-nova-12s': 5999,
+  'phone-huawei-pura-70': 13999,
+  'phone-oppo-a70': 4999,
+  'phone-vivo-v30': 9999,
+  'phone-vivo-y28': 3499,
+  'phone-redmi-note-13': 3999,
+  'phone-redmi-note-13-pro': 5999,
+  'sample-accessory': 350,
+  'sample-cases': 150,
+  'sample-power-bank': 450,
+  'sample-charger': 250,
+  'sample-perfume': 650,
+  'sample-clothing': 250,
+  'sample-shoes': 850
+};
 const samplePhoneModels = [
   ['phone-samsung-a55', 'Samsung Galaxy A55 5G', 'images/phones/products/samsung-galaxy-a55.webp'],
   ['phone-samsung-s24', 'Samsung Galaxy S24', 'images/phones/products/samsung-galaxy-s24.webp'],
@@ -20,19 +48,24 @@ const samplePhoneModels = [
     id,
     name,
     category: 'Phones',
-    price: 0,
+    price: samplePrices[id],
     image_url: imageUrl,
-    description: 'Sample model listing using the supplied product photo. Confirm availability, storage and price.'
+    description: 'Sample model listing using the supplied product photo. Example price only; confirm availability, storage and current price.',
+    sample_price: true
 }));
 const fallback = [
-  {id:'demo-1',name:'Extravagant Black / Silver Frames',category:'Eyewear',price:0,image_url:'images/glasses-black-silver.jpeg',description:'Statement frames with silver detailing.'},
-  {id:'demo-2',name:'Extravagant Clear / Silver Frames',category:'Eyewear',price:0,image_url:'images/glasses-clear-silver.jpeg',description:'Clear frames with refined silver details.'},
-  {id:'demo-3',name:'Extravagant Black / Gold Frames',category:'Eyewear',price:0,image_url:'images/glasses-black-gold.jpeg',description:'Black frames with gold detailing.'},
+  {id:'demo-1',name:'Extravagant Black / Silver Frames',category:'Eyewear',price:samplePrices['demo-1'],image_url:'images/glasses-black-silver.jpeg',description:'Statement frames with silver detailing. Example price only; confirm current price.',sample_price:true},
+  {id:'demo-2',name:'Extravagant Clear / Silver Frames',category:'Eyewear',price:samplePrices['demo-2'],image_url:'images/glasses-clear-silver.jpeg',description:'Clear frames with refined silver details. Example price only; confirm current price.',sample_price:true},
+  {id:'demo-3',name:'Extravagant Black / Gold Frames',category:'Eyewear',price:samplePrices['demo-3'],image_url:'images/glasses-black-gold.jpeg',description:'Black frames with gold detailing. Example price only; confirm current price.',sample_price:true},
+  {id:'demo-4',name:'Extravagant Signature Detail',category:'Eyewear',price:samplePrices['demo-4'],image_url:'images/glasses-detail-1.jpeg',description:'A closer look at the finish. Example price only; confirm current price.',sample_price:true},
   ...samplePhoneModels,
-  {id:'sample-accessory',name:'Wireless earbuds',category:'Accessories',price:0,image_url:'images/accessory-product.jpg',description:'Representative accessory photo. Ask us about available audio accessories.'},
-  {id:'sample-cases',name:'Phone cases',category:'Accessories',price:0,image_url:'images/phone-cases.jpg',description:'Representative phone case photo. Ask about available models and colours.'},
-  {id:'sample-power-bank',name:'Power bank and charging cables',category:'Accessories',price:0,image_url:'images/power-bank.jpg',description:'Representative power bank photo. Ask about capacity and device compatibility.'},
-  {id:'sample-charger',name:'Fast wall charger and cable',category:'Accessories',price:0,image_url:'images/phone-charger.jpg',description:'Representative charger photo. Ask about wattage and device compatibility.'}
+  {id:'sample-accessory',name:'Wireless earbuds',category:'Accessories',price:samplePrices['sample-accessory'],image_url:'images/accessory-product.jpg',description:'Representative accessory photo. Example price only; confirm available audio accessories and current price.',sample_price:true},
+  {id:'sample-cases',name:'Phone cases',category:'Accessories',price:samplePrices['sample-cases'],image_url:'images/phone-cases.jpg',description:'Representative phone case photo. Example price only; confirm available models, colours and current price.',sample_price:true},
+  {id:'sample-power-bank',name:'Power bank and charging cables',category:'Accessories',price:samplePrices['sample-power-bank'],image_url:'images/power-bank.jpg',description:'Representative power bank photo. Example price only; confirm capacity, compatibility and current price.',sample_price:true},
+  {id:'sample-charger',name:'Fast wall charger and cable',category:'Accessories',price:samplePrices['sample-charger'],image_url:'images/phone-charger.jpg',description:'Representative charger photo. Example price only; confirm wattage, compatibility and current price.',sample_price:true},
+  {id:'sample-perfume',name:'Everyday fragrance',category:'Perfumes',price:samplePrices['sample-perfume'],image_url:'images/perfume-product.jpg',description:'Example price only; confirm fragrance, size and current price with our team.',sample_price:true},
+  {id:'sample-clothing',name:'Classic cotton tee',category:'Clothing',price:samplePrices['sample-clothing'],image_url:'images/clothing-product.jpg',description:'Example price only; confirm style, size and current price with our team.',sample_price:true},
+  {id:'sample-shoes',name:'Everyday sneakers',category:'Shoes',price:samplePrices['sample-shoes'],image_url:'images/shoes-product.jpg',description:'Example price only; confirm style, size and current price with our team.',sample_price:true}
 ];
 let product = fallback.find(item => item.id === id);
 
@@ -50,7 +83,9 @@ function render() {
   document.getElementById('detailDesc').textContent = product.description || 'A carefully selected item from Castle Mega Store.';
   document.getElementById('detailImage').src = product.image_url || 'images/phone-editorial.svg';
   document.getElementById('detailCategory').textContent = product.category;
-  document.getElementById('detailPrice').textContent = Number(product.price) > 0 ? money(product.price) : 'Enquire for price';
+  document.getElementById('detailPrice').textContent = Number(product.price) > 0
+    ? `${product.sample_price ? 'Example price: ' : ''}${money(product.price)}`
+    : 'Enquire for price';
   document.getElementById('detailAdd').dataset.product = encodeURIComponent(JSON.stringify(product));
   document.getElementById('detailAdd').setAttribute('data-add-bag', '');
 }

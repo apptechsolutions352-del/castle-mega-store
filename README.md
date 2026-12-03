@@ -24,6 +24,8 @@ High-resolution, 1600px-wide representative product photos are stored locally in
 
 These are illustrative stock photos, not confirmed photos of specific inventory, models, or brands. They are used for the sample catalog when the product API has no listings; phone accessories are shown as separate sample items. Replace them with your own product photos for accurate listings. See the [Unsplash License](https://unsplash.com/license) for usage terms.
 
+The empty-database sample catalog displays illustrative ZMW example prices so the listing layout can be previewed. These are not verified store prices or offers; confirm the actual item, model/storage, size and selling price before publishing products in the admin dashboard.
+
 The submitted model-specific phone photos are stored in `images/phones/products/` and used by the matching individual sample listings. They replace the previous representative phone photos in the sample Phones catalog. The uploaded files are used at their supplied resolution; confirm current availability, prices and model details before publishing products as live stock. The Oppo image filename was supplied as “oppo reno a70 5g” and the sample listing retains that name pending confirmation.
 
 ## Architecture
