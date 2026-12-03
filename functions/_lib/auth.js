@@ -1,4 +1,5 @@
 import { SignJWT, jwtVerify } from 'jose';
+import { getPool } from './db.js';
 const COOKIE = 'castle_admin_session';
 function secret(env) {
   if (!env.JWT_SECRET || String(env.JWT_SECRET).length < 32) throw new Error('JWT_SECRET must be at least 32 characters.');
@@ -23,5 +24,12 @@ export async function body(request) { try { return await request.json(); } catch
 export async function adminOnly(context) {
   const admin = await verifySession(context.request, context.env);
   if (!admin) return json({ error: 'Please sign in as the store administrator.' }, 401);
-  return admin;
+  try {
+    const { rows } = await getPool(context.env).query('SELECT id,email FROM admins WHERE id=$1', [admin.id]);
+    if (!rows[0]) return json({ error: 'Please sign in as the store administrator.' }, 401);
+    return { id: String(rows[0].id), email: rows[0].email };
+  } catch (error) {
+    console.error(error);
+    return json({ error: 'Could not verify the administrator session.' }, 503);
+  }
 }

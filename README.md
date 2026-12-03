@@ -29,18 +29,18 @@ The submitted model-specific phone photos are stored in `images/phones/products/
 ## Architecture
 - Cloudflare Pages serves the static frontend.
 - Cloudflare Pages Functions in `functions/` implement `/api/*` endpoints.
-- Cloudflare Hyperdrive binding `HYPERDRIVE` connects Functions to Neon PostgreSQL.
-- Admin sessions use signed, HttpOnly, Secure, SameSite=Lax cookies. No admin JWT is stored in localStorage.
+- Cloudflare Hyperdrive binding `HYPERDRIVE` connects Functions to the configured PostgreSQL database.
+- Admin sessions use signed, HttpOnly, Secure, SameSite=Lax cookies. Admin APIs verify the account still exists on each request, so removing an account revokes its access immediately. No admin JWT is stored in localStorage.
 
-## 1. Create the Neon database
-1. Create a project at https://neon.tech/.
-2. Copy its PostgreSQL connection string. Keep it secret.
-3. From a trusted local computer with Node.js 20+, install dependencies: `npm install`.
-4. Run the schema migration with `DATABASE_URL='YOUR_NEON_CONNECTION_STRING' npm run db:migrate`.
-5. Create the first admin account: `DATABASE_URL='YOUR_NEON_CONNECTION_STRING' ADMIN_EMAIL='you@example.com' ADMIN_PASSWORD='A-long-unique-password' npm run admin:create`.
-   - Use a unique password of at least 14 characters.
-   - The script creates or resets the admin account for that email.
-   - Do not commit credentials or `.env` files to GitHub.
+## 1. Configure PostgreSQL and create the administrator
+1. Use the PostgreSQL provider configured for the store. The current Cloudflare Hyperdrive entry has shown an Aiven hostname; use that same database for setup, or replace it with the intended Neon database before continuing.
+2. On a trusted local computer with Node.js 20.6+, install dependencies with `npm install`.
+3. Copy `.env.example` to `.env`. Put the database's direct PostgreSQL connection string in `DATABASE_URL`. Keep `sslmode=verify-full`; if the provider supplies a custom CA certificate, save it locally and set `PGSSLROOTCERT` to its path in `.env`.
+4. Restrict the local secrets file with `chmod 600 .env`. Do not paste the connection string/password into chat or put it in a terminal command. `.env` and local `*.pem`, `*.crt`, and `*.key` files are ignored by Git.
+5. Apply the schema with `npm run db:migrate`. This creates the admins, products and orders tables; it is safe to run again.
+6. Create an administrator with `npm run admin:create`. The script prompts for the email and reads the password without echoing it to the terminal. Use a unique password of at least 14 characters; 20 or more is recommended. It will not silently change a password if that email already exists.
+7. Remove an administrator with `npm run admin:delete`. The script asks for the email and explicit confirmation, refuses to remove the last admin, and locks the admin table while deleting.
+8. Delete store products from the authenticated dashboard. Product deletion is already restricted to a signed-in admin session.
 
 ## 2. Create the product image R2 bucket
 1. In the Cloudflare dashboard, open R2 and create a bucket named `castle-product-images`.
@@ -49,25 +49,25 @@ The submitted model-specific phone photos are stored in `images/phones/products/
 
 ## 3. Create Cloudflare Hyperdrive
 1. In the Cloudflare dashboard, open Workers & Pages → Hyperdrive → Create configuration.
-2. Choose PostgreSQL and paste the Neon direct connection string (not Neon pooled endpoint; Hyperdrive supplies pooling).
+2. Choose PostgreSQL and paste the same database's direct connection string (not a pooled endpoint; Hyperdrive supplies pooling).
 3. Create the configuration and copy its Hyperdrive ID.
-4. Open `wrangler.jsonc` and replace `REPLACE_WITH_YOUR_HYPERDRIVE_ID` with the real ID.
+4. Confirm the ID in `wrangler.jsonc` matches this Hyperdrive configuration.
 5. The binding name must remain `HYPERDRIVE`.
 
 ## 4. Configure Cloudflare Pages
 1. Connect the GitHub repository to Cloudflare Pages.
 2. Framework preset: None.
-3. Build command: leave blank (or `npm run build` only if a build step is added later).
+3. Build command: `npm install` so Cloudflare has the dependencies needed to bundle Pages Functions.
 4. Build output directory: `.` (project root).
 5. Ensure the repository root is the folder containing `index.html`, `functions/`, and `wrangler.jsonc`.
 6. Enable the Functions deployment by deploying through the Git integration or Wrangler. Do not use dashboard Direct Upload for this project because Pages Functions are required.
 
 ## 5. Add production secrets and variables
 In the Pages project → Settings → Variables and Secrets, add:
-- `JWT_SECRET` — a random secret of at least 32 characters (use 64+ random characters).
+- `JWT_SECRET` — a random secret of at least 32 characters (use 64+ random characters generated locally).
 - `WHATSAPP_NUMBER` — your store's full international number, digits only, e.g. Zambia starts with `260`.
 
-Do not add `DATABASE_URL` to Pages. The runtime database connection comes from the `HYPERDRIVE` binding. Set secrets separately for Production and Preview if Preview deployments are enabled.
+Generate the secret locally with `openssl rand -base64 48` and paste it directly into the Cloudflare secret field; do not send it in chat or commit it. Do not add `DATABASE_URL` to Pages. The runtime database connection comes from the `HYPERDRIVE` binding. Set secrets separately for Production and Preview if Preview deployments are enabled.
 
 ## 6. Deploy
 - Commit and push the complete project to GitHub; Cloudflare Pages should build/deploy it.
@@ -78,7 +78,7 @@ Do not add `DATABASE_URL` to Pages. The runtime database connection comes from t
 
 ## Local development
 1. Copy `.dev.vars.example` to `.dev.vars` and set a strong `JWT_SECRET` and `WHATSAPP_NUMBER`.
-2. Create a local Hyperdrive development configuration or use Wrangler's Hyperdrive local connection settings with your Neon connection string. Do not commit `.dev.vars`.
+2. Create a local Hyperdrive development configuration or use Wrangler's Hyperdrive local connection settings with the configured PostgreSQL database. Do not commit `.dev.vars`.
 3. Run `npm install` and `npm run dev`.
 
 ## Lenco payment integration
@@ -92,6 +92,6 @@ Checkout stores an order request and provides the existing WhatsApp-based confir
 - Configure Hyperdrive and run the migration before deploying the API.
 - Verify cookie-based admin login over HTTPS.
 - Test product create/edit/delete and order submission/status updates.
-- Configure Neon backups and periodically test restore.
+- Configure database backups and periodically test restore.
 - Add rate limiting / bot protection to login and checkout before public launch.
 - Review privacy, delivery, returns and payment terms for your business.
