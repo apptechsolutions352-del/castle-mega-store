@@ -1,7 +1,7 @@
-import { adminOnly, json } from '../../_lib/auth.js';
+import { staffOrAdmin, json } from '../../_lib/auth.js';
 
 export async function onRequestPost(ctx) {
-  const auth = await adminOnly(ctx);
+  const auth = await staffOrAdmin(ctx);
   if (auth instanceof Response) return auth;
   if (!ctx.env.PRODUCT_IMAGES) return json({ error: 'Product image storage is not configured.' }, 503);
 

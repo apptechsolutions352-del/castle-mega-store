@@ -15,12 +15,12 @@ try {
   transactionStarted = true;
   await client.query('LOCK TABLE admins IN EXCLUSIVE MODE');
 
-  const { rows: admins } = await client.query('SELECT id,email FROM admins ORDER BY id');
+  const { rows: admins } = await client.query("SELECT id,email FROM admins WHERE role='admin' ORDER BY id");
   const target = admins.find(admin => admin.email.toLowerCase() === email);
   if (!target) throw new Error('No admin account exists for that email.');
   if (admins.length <= 1) throw new Error('The last admin account cannot be removed.');
 
-  await client.query('DELETE FROM admins WHERE id=$1', [target.id]);
+  await client.query("DELETE FROM admins WHERE id=$1 AND role='admin'", [target.id]);
   await client.query('COMMIT');
   transactionStarted = false;
   console.log(`Admin account removed for ${target.email}`);

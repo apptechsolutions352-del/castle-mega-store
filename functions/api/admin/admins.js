@@ -11,7 +11,7 @@ export async function onRequestGet(ctx) {
 
   try {
     const { rows } = await getPool(ctx.env).query(
-      'SELECT id,email,created_at FROM admins ORDER BY created_at ASC'
+      "SELECT id,email,created_at FROM admins WHERE role='admin' ORDER BY created_at ASC"
     );
     return json(rows);
   } catch (error) {
@@ -47,7 +47,7 @@ export async function onRequestPost(ctx) {
   try {
     const passwordHash = await bcrypt.hash(password, 12);
     const { rows } = await getPool(ctx.env).query(
-      'INSERT INTO admins(email,password_hash) VALUES($1,$2) ON CONFLICT(email) DO NOTHING RETURNING id,email,created_at',
+      "INSERT INTO admins(email,password_hash,role) VALUES($1,$2,'admin') ON CONFLICT(email) DO NOTHING RETURNING id,email,created_at",
       [email, passwordHash]
     );
     if (!rows[0]) return json({ error: 'An administrator already exists with that email.' }, 409);
